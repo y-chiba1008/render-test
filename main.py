@@ -6,11 +6,19 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from faster_whisper import WhisperModel
 
 logger = logging.getLogger('uvicorn')
-app = FastAPI()
 
 # 環境変数読み込み
 load_dotenv(verbose=True)
 model_name = os.getenv('MODEL_NAME', 'tiny')
+enable_docs = os.getenv('ENABLE_DOCS', 'false')
+enable_docs = enable_docs.strip().lower() == 'true'
+
+# アプリケーション初期化
+app = FastAPI(
+    docs_url= '/docs' if enable_docs else None,
+    redoc_url= '/redoc' if enable_docs else None,
+    openapi_url= '/openapi.json' if enable_docs else None,
+)
 
 # モデル初期化
 logger.info(f'start setup [model_name={model_name}]')
